@@ -5,6 +5,7 @@ Practical exploration of ROS 2 Humble using Ubuntu 22.04, covering topic communi
 
 ## Overview
 
+
 This repository documents my practice with **ROS 2 Humble on Ubuntu 22.04 using WSL**. I explored the basics of ROS 2 communication and practiced controlling a simulated turtle usingurtle Control
 
 The work covers two main areas:
@@ -62,20 +63,20 @@ I launched the turtlesim simulator using:
 ```
 ros2 run turtlesim turtlesim_node
 ```
-
+--- 
 ### 2. Check ROS 2 Nodes
 I checked the available ROS 2 nodes using:
 ```
 ros2 topic list
 ```
-
-3. Check Available Topics
+--- 
+## 3. Check Available Topics
 I also checked the available topics using:
-```
+```bash 
 ros2 topic list
 ```
 The main topics used for controlling and monitoring the turtle were:
-```
+```bash 
 /turtle1/cmd_vel
 /turtle1/pose
 /turtle1/cmd_vel is used to send velocity commands to the turtle.
@@ -197,9 +198,10 @@ The turtle moved forward, rotated approximately 90 degrees, and repeated the pro
 ### Result
 The turtle successfully completed a regular square path and stopped after completing all four sides.
 
+<img width="1917" height="990" alt="Screenshot 2026-08-12 055412" src="https://github.com/user-attachments/assets/b232ed3a-f008-4616-9443-26967ef98d56" />
 
 
-
+--- 
 
 
 
