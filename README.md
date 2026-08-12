@@ -57,15 +57,19 @@ Result
 
 ## Part 2: Controlling Turtlesim
 I then practiced controlling a simulated robot using the ROS 2 turtlesim package.
-### Starting Turtlesim
+### 1. Starting Turtlesim
 I launched the turtlesim simulator using:
 ```
 ros2 run turtlesim turtlesim_node
 ```
+
+### 2. Check ROS 2 Nodes
 I checked the available ROS 2 nodes using:
 ```
-ros2 node list
+ros2 topic list
 ```
+
+3. Check Available Topics
 I also checked the available topics using:
 ```
 ros2 topic list
@@ -74,20 +78,123 @@ The main topics used for controlling and monitoring the turtle were:
 ```
 /turtle1/cmd_vel
 /turtle1/pose
+/turtle1/cmd_vel is used to send velocity commands to the turtle.
+/turtle1/pose provides the turtle’s current position and orientation.
 ```
-### Creating the Square Movement
+--- 
+### 4. Create the Square Movement Program
 I created a Python program called square.py to control the turtle.
-The program uses /turtle1/cmd_vel to control the turtle’s movement and /turtle1/pose to read its current position and orientation.
+The program uses:
+
+- /turtle1/cmd_vel to control the turtle’s movement.
+- /turtle1/pose to read the turtle’s current position and orientation.
 The turtle was programmed to:
-Move forward.
-Rotate 90 degrees.
-Repeat the movement four times.
-Stop after completing the square.
-The program was executed using:
+1- Move forward for 2.0 units.
+2- Rotate approximately 90 degrees.
+3- Repeat the movement four times.
+4- Stop after completing the square.
+  
+The program uses the turtle’s actual position and orientation instead of relying only on fixed time intervals.
+
+--- 
+## 5. square.py Code
+```python
+import rclpy
+from rclpy.node import Node
+from geometry_msgs.msg import Twist
+from turtlesim.msg import Pose
+import math
+class SquareTurtle(Node):
+    def __init__(self):
+        super().__init__('square_turtle')
+        self.publisher = self.create_publisher(
+            Twist,
+            '/turtle1/cmd_vel',
+            10
+        )
+        self.pose_subscriber = self.create_subscription(
+            Pose,
+            '/turtle1/pose',
+            self.pose_callback,
+            10
+        )
+        self.timer = self.create_timer(0.05, self.move)
+        self.x = 0.0
+        self.y = 0.0
+        self.theta = 0.0
+        self.start_x = None
+        self.start_y = None
+        self.start_theta = None
+        self.state = 'forward'
+        self.side_count = 0
+    def pose_callback(self, pose):
+        self.x = pose.x
+        self.y = pose.y
+        self.theta = pose.theta
+    def normalize_angle(self, angle):
+        return math.atan2(math.sin(angle), math.cos(angle))
+    def move(self):
+        msg = Twist()
+        if self.start_x is None:
+            self.start_x = self.x
+            self.start_y = self.y
+            self.start_theta = self.theta
+        if self.state == 'forward':
+            msg.linear.x = 1.5
+            msg.angular.z = 0.0
+            distance = math.sqrt(
+                (self.x - self.start_x) ** 2 +
+                (self.y - self.start_y) ** 2
+            )
+            if distance >= 2.0:
+                msg.linear.x = 0.0
+                self.start_theta = self.theta
+                self.state = 'turn'
+        elif self.state == 'turn':
+            msg.linear.x = 0.0
+            msg.angular.z = 1.5
+            turned = self.normalize_angle(
+                self.theta - self.start_theta
+            )
+            if abs(turned) >= math.pi / 2:
+                msg.angular.z = 0.0
+                self.side_count += 1
+                if self.side_count >= 4:
+                    self.state = 'stop'
+                else:
+                    self.start_x = self.x
+                    self.start_y = self.y
+                    self.start_theta = self.theta
+                    self.state = 'forward'
+        elif self.state == 'stop':
+            msg.linear.x = 0.0
+            msg.angular.z = 0.0
+        self.publisher.publish(msg)
+def main(args=None):
+    rclpy.init(args=args)
+    node = SquareTurtle()
+    rclpy.spin(node)
+    node.destroy_node()
+    rclpy.shutdown()
+if __name__ == '__main__':
+    main()
+```
+
+### 6. Run the Program
+
+After starting turtlesim, I opened another Ubuntu terminal and sourced ROS 2 Humble:
+```
+source /opt/ros/humble/setup.bash
+```
+
+I then ran the Python program:
 ```
 python3 square.py
 ```
-Result
+The turtle moved forward, rotated approximately 90 degrees, and repeated the process four times before stopping.
+
+ --- 
+### Result
 The turtle successfully completed a regular square path and stopped after completing all four sides.
 
 
