@@ -169,12 +169,12 @@ This made the movement more controlled and resulted in a more regular square.
 
 What I Learned
 Through this practice, I learned how to:
-Set up and use ROS 2 Humble in Ubuntu through WSL.
-Source the ROS 2 environment.
-Publish and receive messages using ROS 2 topics.
-Understand the relationship between topics, publishers, and subscribers.
-Use ROS 2 command-line tools.
-Launch and work with turtlesim.
-Control a simulated robot using velocity commands.
-Read a robot’s position and orientation.
-Debug Python and ROS 2 errors.
+- Set up and use ROS 2 Humble in Ubuntu through WSL.
+- Source the ROS 2 environment.
+- Publish and receive messages using ROS 2 topics.
+- Understand the relationship between topics, publishers, and subscribers.
+- Use ROS 2 command-line tools.
+- Launch and work with turtlesim.
+- Control a simulated robot using velocity commands.
+- Read a robot’s position and orientation.
+- Debug Python and ROS 2 errors.
